@@ -1,5 +1,5 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../utils/axiosInstance";
 
 export const loginUser = createAsyncThunk(
@@ -102,16 +102,21 @@ export const logoutUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const user = JSON.parse(await AsyncStorage.getItem("user"));
-      const response = await api.get("/auth/logout", {
-        headers: {
-          userid: user._id,
-        },
-      });
 
-      await AsyncStorage.removeItem("token");
-      await AsyncStorage.removeItem("user");
+      if (user?._id) {
+        const response = await api.get("/auth/logout", {
+          headers: {
+            userid: user._id,
+          },
+        });
 
-      return response.data;
+        await AsyncStorage.multiRemove(["token", "user"]);
+
+        return response.data;
+      }
+
+      await AsyncStorage.multiRemove(["token", "user"]);
+      return { message: "Logged out successfully" };
     } catch (error) {
       return rejectWithValue(error.message);
     }

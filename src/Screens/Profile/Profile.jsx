@@ -1,18 +1,16 @@
-import { View, Text, ScrollView, Alert } from 'react-native'
-import React from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
+import { Alert, ScrollView, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useDispatch, useSelector } from 'react-redux'
 import ProfileMenuItem from '../../Components/ProfileMenuItem'
 import { getInitials } from '../../data/dummyData'
-import { useSelector, useDispatch } from 'react-redux'
-import { clearState } from '../../redux/Slices/AuthSlice'
 import { logoutUser } from '../../redux/Thunks/AuthThunks'
 
 const Profile = ({ navigation }) => {
     const dispatch = useDispatch()
     const { user } = useSelector(state => state.auth)
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         Alert.alert('Logout', 'Are you sure you want to logout?', [
             { text: 'Cancel', style: 'cancel' },
             {
@@ -20,7 +18,6 @@ const Profile = ({ navigation }) => {
                 style: 'destructive',
                 onPress: async () => {
                     await dispatch(logoutUser())
-                    dispatch(clearState())
                     navigation.getParent()?.getParent()?.replace('AuthStack')
                 },
             },

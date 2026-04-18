@@ -1,11 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
-  loginUser,
   changePassword,
+  getUserProfile,
+  loginUser,
+  logoutUser,
   sendResetPasswordEmail,
   verifyOtp,
-  getUserProfile,
-  logoutUser,
 } from "../Thunks/AuthThunks";
 
 const initialState = {
@@ -93,9 +93,8 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, () => {
         return initialState;
       })
-      .addCase(logoutUser.rejected, (state, action) => {
-        state.error = action.payload;
-        state.loading = false;
+      .addCase(logoutUser.rejected, () => {
+        return initialState;
       });
   },
 });
